@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# colcon (if the repository is used as a workspace by mistake)
+build/
+install/
+log/
+
+# Models: downloaded by scripts/download_models.sh (too large for git)
+models/*.onnx
+models/*.task
+models/tts/
+models/asr/

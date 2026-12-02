@@ -1,0 +1,65 @@
+interaction_node:
+  ros__parameters:
+    camera_id: 0
+    frame_width: 640
+    frame_height: 480
+    rate: 15.0
+    db_dir: "~/.ros/ur3_face_pick"     # people.json + embeddings.npz (no images stored)
+    roles_file: ""                     # "" = config/roles.yaml (job titles -> greeting + task)
+    match_threshold: 0.363             # SFace cosine similarity: >= threshold -> same person
+    min_face_size: 60                  # ignore smaller (farther) faces [px]
+    known_frames: 8                    # steady frames before greeting a known person
+    unknown_frames: 15                 # steady frames before getting acquainted with a stranger
+    leave_timeout: 3.0                 # out of view this long = left; coming back = new turn [s]
+    ask_consent: false                 # true: ask before remembering a new face (biometric data)
+    # Voice
+    tts_voice: ""                      # "" = models/tts/vi_VN-vais1000-medium.onnx (Piper)
+    tts_length_scale: 1.0              # > 1 speaks slower, < 1 faster
+    tts_fallback_command: ["spd-say", "-l", "vi"]   # used only if Piper is unavailable
+    vosk_model: ""                     # "" = models/asr/vosk-model-small-vn-0.4 (fast yes/no + job titles)
+    whisper_model: "small"             # names and unknown job titles: tiny | base | small | medium
+    mic_device: "default"              # ALSA capture device (arecord -L)
+    speech_threshold: 400.0            # microphone RMS that counts as speech (raise in noisy rooms)
+    end_silence: 0.7                   # silence that ends an answer [s]
+    answer_wait: 7.0                   # time to start answering before "không nghe rõ" [s]
+
+pick_node:
+  ros__parameters:
+    group_name: "ur_manipulator"
+    base_frame: "base_link"
+    tool_frame: "tool0"
+    approach_height: 0.28              # tool0 above block centre before descending [m]
+    grasp_offset: 0.11                 # tool0 above block centre when grasping [m]
+                                       # (parallel gripper 0.11, Robotiq 2F-85 ~0.16)
+    home_positions: [0.0, -1.57, 1.2, -1.2, -1.57, 0.0]
+    give_positions: [0.0, -1.0, 1.0, -3.1416, -1.5708, 0.0]
+    give_wait: 2.5                     # holding the object out before releasing it [s]
+    wave_amplitude: 0.45               # wave hello: wrist swing [rad]
+    wave_count: 3
+    wave_period: 0.9                   # one side-to-side swing [s]
+    arrive_tolerance: 0.05             # a move counts as done when every joint is this close [rad]
+    use_moveit: true                   # collision-checked motion (arm, gripper, floor)
+    planning_time: 5.0
+    velocity_scaling: 0.4              # MoveIt speed scaling
+    floor_z: 0.0                       # floor / table height in the planning scene [m]
+    move_speed: 0.8
+    min_move_time: 1.0
+    action_name: "/joint_trajectory_controller/follow_joint_trajectory"
+    gripper_mode: "effort"             # effort = Gazebo Classic force-driven parallel gripper
+                                       # action = control_msgs/GripperCommand (Robotiq, real robot)
+    gripper_effort_topic: "/gripper_effort_controller/commands"
+    grip_force: 20.0                   # squeezing force per finger [N]
+    open_force: 5.0
+    finger_joints: ["gripper_left_finger_joint", "gripper_right_finger_joint"]
+    gripper_action: "/robotiq_gripper_controller/gripper_cmd"   # control_msgs/GripperCommand
+    gripper_closed: 0.79               # close fully: the fingers stop on the block and squeeze it
+    gripper_open: 0.0
+    gripper_effort: 3.0                # knuckle torque limit [Nm] (Gazebo Classic torque-driven fingers)
+    gripper_topic: "/gripper_command"  # used only if gripper_action is ""
+    grasp_assist: false                # true: fix the block to the gripper once gripped (like gazebo_grasp_fix).
+                                       # Not needed: the block is carried by squeezing force + friction
+    sim_carry: false                   # true: block teleported with the gripper instead of a physical grasp
+                                       # (then spawn blocks with --no-gravity)
+    restock_blocks: true               # simulation: put the block back on the table after the hand-over
+    sim_backend: "classic"             # classic = sim_classic.launch.py, ignition = sim.launch.py
+    gz_world: "empty"

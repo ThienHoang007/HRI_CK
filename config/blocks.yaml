@@ -1,0 +1,8 @@
+# Block centres in base_link [m]. In the Gazebo sim base_link coincides with the world origin.
+# On the real robot measure these positions on your table (or detect them with the camera).
+block_size: 0.04
+blocks:
+  red:    [0.30, -0.18, 0.02]
+  green:  [0.30, -0.06, 0.02]
+  blue:   [0.30,  0.06, 0.02]
+  yellow: [0.30,  0.18, 0.02]

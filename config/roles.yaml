@@ -1,0 +1,36 @@
+# What the robot does for each job title ("chức vụ").
+#   keywords: words recognised in the spoken answer (lower case, checked longest first)
+#   title:    how the robot names the role
+#   greet:    said when the person is served ({name} = their name, {title} = job title)
+#   task:     "" (nothing) | "wave" (wave hello) | "pick:<colour>" (hand over that block)
+#   give:     said while holding the block out to the person
+#   done:     said after the task ("" = nothing)
+roles:
+  boss:
+    keywords: ["sếp", "xếp", "giám đốc", "trưởng phòng", "quản lý", "boss"]
+    title: "sếp"
+    greet: "Chào sếp {name}."
+    task: "wave"
+    give: ""
+    done: ""
+  janitor:
+    keywords: ["lao công", "nhân viên vệ sinh", "vệ sinh", "tạp vụ", "dọn dẹp", "lau dọn"]
+    title: "lao công"
+    greet: "Tôi sẽ lấy dụng cụ vệ sinh cho bạn."
+    task: "pick:red"          # red block = cleaning tool
+    give: "Dụng cụ vệ sinh của bạn đây."
+    done: ""
+  customer:
+    keywords: ["khách hàng", "quý khách", "khách"]
+    title: "khách hàng"
+    greet: "Tôi sẽ lấy sản phẩm cho bạn."
+    task: "pick:blue"         # blue block = company product
+    give: "Sản phẩm mà bạn đã đặt đây."
+    done: ""
+
+# Any other job title: greet by name, no task
+default:
+  greet: "Chào {name}."
+  task: ""
+  give: ""
+  done: ""

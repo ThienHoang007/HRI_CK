@@ -1,0 +1,100 @@
+<?xml version="1.0"?>
+<!-- UR3/UR3e + simple two-finger parallel gripper for Gazebo Classic physical grasping.
+     Each finger is an independent prismatic joint driven by force (effort), with flat high-friction
+     pads, so the block is held only by squeezing force and friction. (The Robotiq 2F-85 linkage
+     relies on mimic joints that Gazebo Classic moves kinematically, which throws grasped objects
+     out instead of holding them.)
+     No colons followed by a space in comments here. gazebo_ros2_control passes this URDF as a
+     ROS parameter, which is parsed as YAML.
+     Accepts every argument of ur_description/urdf/ur.urdf.xacro. -->
+<robot xmlns:xacro="http://wiki.ros.org/xacro" name="$(arg name)">
+  <xacro:include filename="$(find ur_description)/urdf/ur.urdf.xacro"/>
+
+  <xacro:property name="base_len" value="0.05"/>     <!-- gripper body along the tool axis -->
+  <xacro:property name="finger_len" value="0.07"/>   <!-- finger length along the tool axis -->
+  <xacro:property name="finger_t" value="0.012"/>    <!-- finger thickness (closing direction) -->
+  <xacro:property name="finger_w" value="0.03"/>     <!-- finger width -->
+  <xacro:property name="stroke" value="0.045"/>      <!-- max opening per finger (9 cm total) -->
+
+  <joint name="gripper_mount_joint" type="fixed">
+    <parent link="tool0"/>
+    <child link="gripper_base_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="gripper_base_link">
+    <visual>
+      <origin xyz="0 0 ${base_len / 2}"/>
+      <geometry><box size="0.12 0.05 ${base_len}"/></geometry>
+      <material name="gripper_grey"><color rgba="0.25 0.25 0.28 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${base_len / 2}"/>
+      <geometry><box size="0.12 0.05 ${base_len}"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 ${base_len / 2}"/>
+      <mass value="0.4"/>
+      <inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0005" iyz="0" izz="0.0005"/>
+    </inertial>
+  </link>
+
+  <!-- side = 1 for the left finger (+x), -1 for the right finger (-x). The joint value is the
+       distance of the pad from the gripper centre line, 0 = fully closed. -->
+  <xacro:macro name="finger" params="name side">
+    <joint name="${name}_joint" type="prismatic">
+      <parent link="gripper_base_link"/>
+      <child link="${name}_link"/>
+      <origin xyz="0 0 ${base_len}" rpy="0 0 0"/>
+      <axis xyz="${side} 0 0"/>
+      <limit lower="0.0" upper="${stroke}" effort="100" velocity="0.2"/>
+      <dynamics damping="5.0" friction="0.0"/>
+    </joint>
+    <link name="${name}_link">
+      <visual>
+        <origin xyz="${side * finger_t / 2} 0 ${finger_len / 2}"/>
+        <geometry><box size="${finger_t} ${finger_w} ${finger_len}"/></geometry>
+        <material name="gripper_black"><color rgba="0.08 0.08 0.08 1"/></material>
+      </visual>
+      <collision>
+        <origin xyz="${side * finger_t / 2} 0 ${finger_len / 2}"/>
+        <geometry><box size="${finger_t} ${finger_w} ${finger_len}"/></geometry>
+      </collision>
+      <inertial>
+        <origin xyz="${side * finger_t / 2} 0 ${finger_len / 2}"/>
+        <mass value="0.05"/>
+        <inertia ixx="0.00002" ixy="0" ixz="0" iyy="0.00002" iyz="0" izz="0.000005"/>
+      </inertial>
+    </link>
+    <!-- rubber-like pad, high friction, stiff contact -->
+    <gazebo reference="${name}_link">
+      <mu1>10.0</mu1>
+      <mu2>10.0</mu2>
+      <kp>1000000.0</kp>
+      <kd>100.0</kd>
+    </gazebo>
+  </xacro:macro>
+  <xacro:finger name="gripper_left_finger" side="1"/>
+  <xacro:finger name="gripper_right_finger" side="-1"/>
+
+  <ros2_control name="ParallelGripper" type="system">
+    <hardware>
+      <xacro:if value="$(arg sim_gazebo)">
+        <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+      </xacro:if>
+      <xacro:unless value="$(arg sim_gazebo)">
+        <plugin>mock_components/GenericSystem</plugin>
+      </xacro:unless>
+    </hardware>
+    <joint name="gripper_left_finger_joint">
+      <command_interface name="effort"/>
+      <state_interface name="position"><param name="initial_value">${stroke}</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="gripper_right_finger_joint">
+      <command_interface name="effort"/>
+      <state_interface name="position"><param name="initial_value">${stroke}</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+</robot>

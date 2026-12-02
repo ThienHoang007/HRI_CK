@@ -1,0 +1,8 @@
+# Python packages (install with: pip3 install --user -r requirements.txt)
+opencv-python>=4.8        # FaceDetectorYN / FaceRecognizerSF and the YuNet 2023 model need >= 4.8
+numpy
+Pillow
+PyYAML
+faster-whisper>=1.0       # speech recognition for names (offline)
+vosk>=0.3.45              # fast speech recognition for yes/no and job titles (offline)
+piper-tts>=1.3            # natural Vietnamese robot voice (offline)
