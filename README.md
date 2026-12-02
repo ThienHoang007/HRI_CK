@@ -59,7 +59,7 @@ sudo apt install -y ros-humble-gazebo-ros-pkgs ros-humble-gazebo-ros2-control \
 ### 2. Workspace và mã nguồn
 ```bash
 mkdir -p ~/ros2_ws/src && cd ~/ros2_ws/src
-git clone <URL-repo-của-bạn> ur3_face_pick
+git clone https://github.com/ThienHoang007/HRI_CK.git ur3_face_pick
 git clone -b humble https://github.com/PickNikRobotics/ros2_robotiq_gripper.git   # mô tả tay kẹp Robotiq
 ```
 
